@@ -1,89 +1,37 @@
-const [, , metodo, recurso, ...datos] = process.argv;
+import express from "express";
+import cors from "cors";
+import bodyParser from "body-parser";
+import dotenv from "dotenv";
 
-const API_URL = "https://fakestoreapi.com";
+import productsRoutes from "./routes/products.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import { notFound } from "./middlewares/notFound.middleware.js";
 
-async function main() {
-  try {
-    // GET - Obtener todos los productos
-    if (metodo === "GET" && recurso === "products") {
-      const respuesta = await fetch(`${API_URL}/products`);
+dotenv.config();
 
-      if (!respuesta.ok) {
-        throw new Error(`Error de API: ${respuesta.status}`);
-      }
+const app = express();
 
-      const productos = await respuesta.json();
+const PORT = process.env.PORT || 3000;
 
-      console.log(productos);
-      return;
-    }
+// Middlewares globales
+app.use(cors());
+app.use(bodyParser.json());
 
-    // GET - Obtener un producto por ID
-    if (metodo === "GET" && recurso?.startsWith("products/")) {
-      const id = recurso.split("/")[1];
+// Ruta principal
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "API funcionando correctamente"
+  });
+});
 
-      const respuesta = await fetch(`${API_URL}/products/${id}`);
+// Rutas
+app.use("/api/products", productsRoutes);
+app.use("/auth", authRoutes);
 
-      if (!respuesta.ok) {
-        throw new Error(`Error de API: ${respuesta.status}`);
-      }
+// Rutas desconocidas - siempre al final
+app.use(notFound);
 
-      const producto = await respuesta.json();
-
-      console.log(producto);
-      return;
-    }
-
-    // POST - Crear un producto
-    if (metodo === "POST" && recurso === "products") {
-      const [title, price, category] = datos;
-
-      const nuevoProducto = {
-        title,
-        price: Number(price),
-        category
-      };
-
-      const respuesta = await fetch(`${API_URL}/products`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(nuevoProducto)
-      });
-
-      if (!respuesta.ok) {
-        throw new Error(`Error de API: ${respuesta.status}`);
-      }
-
-      const resultado = await respuesta.json();
-
-      console.log(resultado);
-      return;
-    }
-
-    // DELETE - Eliminar un producto por ID
-    if (metodo === "DELETE" && recurso?.startsWith("products/")) {
-      const id = recurso.split("/")[1];
-
-      const respuesta = await fetch(`${API_URL}/products/${id}`, {
-        method: "DELETE"
-      });
-
-      if (!respuesta.ok) {
-        throw new Error(`Error de API: ${respuesta.status}`);
-      }
-
-      const resultado = await respuesta.json();
-
-      console.log(resultado);
-      return;
-    }
-
-    console.log("Comando no válido");
-  } catch (error) {
-    console.error("Ocurrió un error:", error.message);
-  }
-}
-
-main();
+// Iniciar servidor
+app.listen(PORT, () => {
+  console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+});

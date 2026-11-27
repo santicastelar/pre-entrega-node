@@ -28,7 +28,7 @@ app.get("/", (req, res) => {
 app.use("/api/products", productsRoutes);
 app.use("/auth", authRoutes);
 
-// Rutas desconocidas - siempre al final
+// 404 al final
 app.use(notFound);
 
 // Iniciar servidor

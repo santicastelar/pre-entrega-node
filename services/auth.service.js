@@ -1,7 +1,10 @@
 import jwt from "jsonwebtoken";
 
 export function loginService(username, password) {
-  if (username !== "admin" || password !== "1234") {
+  if (
+    username !== process.env.ADMIN_USERNAME ||
+    password !== process.env.ADMIN_PASSWORD
+  ) {
     return null;
   }
 

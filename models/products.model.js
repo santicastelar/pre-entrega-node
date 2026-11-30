@@ -1,18 +1,10 @@
-import {
-  collection,
-  getDocs,
-  getDoc,
-  doc,
-  addDoc,
-  deleteDoc
-} from "firebase/firestore";
 
 import { db } from "../config/firebase.config.js";
 
-const productsCollection = collection(db, "products");
+const productsCollection = db.collection("products");
 
 export async function getAllProductsModel() {
-  const snapshot = await getDocs(productsCollection);
+  const snapshot = await productsCollection.get();
 
   return snapshot.docs.map((document) => ({
     id: document.id,
@@ -21,10 +13,10 @@ export async function getAllProductsModel() {
 }
 
 export async function getProductByIdModel(id) {
-  const productRef = doc(db, "products", id);
-  const snapshot = await getDoc(productRef);
+  const productRef = productsCollection.doc(id);
+  const snapshot = await productRef.get();
 
-  if (!snapshot.exists()) {
+  if (!snapshot.exists) {
     return null;
   }
 
@@ -35,7 +27,7 @@ export async function getProductByIdModel(id) {
 }
 
 export async function createProductModel(product) {
-  const document = await addDoc(productsCollection, product);
+  const document = await productsCollection.add(product);
 
   return {
     id: document.id,
@@ -44,10 +36,10 @@ export async function createProductModel(product) {
 }
 
 export async function deleteProductModel(id) {
-  const productRef = doc(db, "products", id);
-  const snapshot = await getDoc(productRef);
+  const productRef = productsCollection.doc(id);
+  const snapshot = await productRef.get();
 
-  if (!snapshot.exists()) {
+  if (!snapshot.exists) {
     return null;
   }
 
@@ -56,7 +48,7 @@ export async function deleteProductModel(id) {
     ...snapshot.data()
   };
 
-  await deleteDoc(productRef);
+  await productRef.delete();
 
   return deletedProduct;
 }
